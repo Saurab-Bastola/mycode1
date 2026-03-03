@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Prashiddhika</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background: linear-gradient(135deg, #ffd6e8, #e0c3fc);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.container {
+  text-align: center;
+}
+
+.neon {
+  font-size: 3em;
+  color: #fff;
+  text-shadow:
+    0 0 5px #ff4da6,
+    0 0 10px #ff4da6,
+    0 0 20px #ff1493,
+    0 0 40px #ff1493;
+  margin-bottom: 10px;
+}
+
+.neon-name {
+  font-size: 2.3em;
+  color: #fff;
+  text-shadow:
+    0 0 5px #9d4edd,
+    0 0 10px #9d4edd,
+    0 0 20px #7b2cbf,
+    0 0 40px #7b2cbf;
+  margin-bottom: 25px;
+}
+
+#cake {
+  font-size: 180px;
+}
+
+.candles {
+  font-size: 60px;
+  cursor: pointer;
+  animation: flicker 1.2s infinite;
+}
+
+@keyframes flicker {
+  0% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+#instruction {
+  color: #555;
+  margin-top: 10px;
+  transition: opacity 0.6s;
+}
+
+#messageSection {
+  display: none;
+  animation: fadeIn 1.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(25px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.confetti {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  top: -10px;
+  opacity: 0.85;
+  border-radius: 50%;
+}
+
+.typewriter {
+  overflow: hidden;
+  border-right: 2px solid white;
+  white-space: normal;
+  margin: 20px auto;
+  letter-spacing: 1px;
+  animation: typing 4s steps(60, end), blink 0.8s step-end infinite;
+}
+
+@keyframes typing {
+  from { max-height: 0; }
+  to { max-height: 300px; }
+}
+
+@keyframes blink {
+  50% { border-color: transparent; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div id="cakeSection">
+    <div class="neon">Happy Birthday</div>
+    <div class="neon-name">Prashiddhika  ✨</div>
+
+    <div id="candles" class="candles" onclick="startBlowExperience()">🕯️ 🕯️ 🕯️</div>
+
+    <img src="cake.png.png"
+         style="width:270px; height:auto; display:block; margin:auto; mix-blend-mode: normal;">
+    <p id="instruction">Tap the candles to blow them out 🎉</p>
+  </div>
+
+  <div id="messageSection">
+    <div class="neon">The birthday queen! 👑✨ </div>
+    <div class="typewriter">
+      Happy Birthday! 🥳 Wishing you a day that’s the
+      perfect mix of sweet and smooth, just like a Kinder 
+      Joy. May your year be full of delicious moments and zero stress! 🍫✨👑
+    </div>
+  </div>
+</div>
+
+<script>
+let analyser, dataArray;
+let isBlown = false;
+
+async function startMic() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audioContext.createAnalyser();
+    const source = audioContext.createMediaStreamSource(stream);
+    source.connect(analyser);
+
+    analyser.fftSize = 256;
+    dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+    document.getElementById("instruction").innerText = "Now BLOW! 🌬️";
+    detectBlow();
+  } catch {
+    alert("Mic permission required to blow candles 🎤");
+  }
+}
+
+function detectBlow() {
+  if (isBlown) return;
+  analyser.getByteFrequencyData(dataArray);
+  let volume = dataArray.reduce((a, b) => a + b) / dataArray.length;
+
+  if (volume > 50) {
+    blowCandlesAnimation();
+    return;
+  }
+  requestAnimationFrame(detectBlow);
+}
+
+function blowCandlesAnimation() {
+  isBlown = true;
+  const candles = document.getElementById("candles");
+  const instruction = document.getElementById("instruction");
+
+  candles.style.transition = "1s";
+  candles.style.transform = "translateY(80px) rotate(60deg)";
+  candles.style.opacity = "0";
+  instruction.style.opacity = "0";
+
+  setTimeout(() => {
+    candles.style.display = "none";
+    instruction.style.display = "none";
+    showMessage();
+  }, 1000);
+}
+
+function showMessage() {
+  document.getElementById("messageSection").style.display = "block";
+}
+
+function startBlowExperience() {
+  startMic();
+}
+</script>
+</body>
+</html>
